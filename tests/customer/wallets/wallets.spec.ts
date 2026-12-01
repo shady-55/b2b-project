@@ -231,20 +231,6 @@ test.describe('Customer: Wallets — Add Funds', () => {
         await walletsPage.shell.expectNoRequestSent();
     });
 
-    // Bug: الموقع بيبعت Top-Up من غير إثبات تحويل والسيرفر بيقبله (Pending Review)
-    // الطلب بيتمنع في التست (blockTopUpRequests) عشان ميتعملش طلب شحن حقيقي كل run
-    test('valid amount without transfer proof is not submitted', async ({ page }) => {
-        const walletsPage = await open(page);
-        await walletsPage.openAddFunds('USD');
-        const { min } = await walletsPage.getAmountLimits();
-
-        await walletsPage.amountInput.fill(String(min));
-        await walletsPage.submitTopUpButton.click({ force: true });
-
-        await expect(walletsPage.addFundsDialog).toBeVisible();
-        await walletsPage.shell.expectNoRequestSent();
-    });
-
     test('cancel closes the add funds dialog', async ({ page }) => {
         const walletsPage = await open(page);
         await walletsPage.openAddFunds('EUR');

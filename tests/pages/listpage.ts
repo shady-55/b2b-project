@@ -148,9 +148,16 @@ export class ListPage {
 
     async selectFilter(dropdown: Locator, optionText: string) {
         await dropdown.click();
-        // الاختيار بيخلص بالنص ده (الدول قبلها علم زي "🇪🇬 Egypt"، و"Active" متاخدش "Inactive")
-        const escaped = optionText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        await this.option.filter({ hasText: new RegExp(`(^|\\s)${escaped}\\s*$`) }).first().click();
+        await expect(this.option.first()).toBeVisible();
+        // الأول بندور على الاختيار بالنص بالظبط ("Seen" متاخدش "Not Seen" ولا "All Code Seen")
+        const exact = this.page.getByRole('option', { name: optionText, exact: true });
+        if ((await exact.count()) > 0) {
+            await exact.first().click();
+        } else {
+            // الدول قبلها علم زي "🇪🇬 Egypt": الاختيار بيخلص بالنص ده
+            const escaped = optionText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            await this.option.filter({ hasText: new RegExp(`(^|\\s)${escaped}\\s*$`) }).first().click();
+        }
         await expect(this.option.first()).toBeHidden();
         await this.waitForTable();
     }

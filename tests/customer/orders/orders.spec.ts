@@ -96,17 +96,32 @@ test.describe('Customer: Orders', () => {
         await expect(ordersPage.heading).toBeVisible();
     });
 
-    // Bug: زرار Download Invoice مش بيعمل أي حاجة (لا download ولا print ولا tab جديدة ولا request)
-    test('download invoice', async ({ page }) => {
+    test('download invoice opens invoice preview for this order', async ({ page }) => {
         const ordersPage = await open(page);
+        const amount = (await ordersPage.getColumnValues('Amount'))[0];
         const orderNumber = await ordersPage.openOrder(0);
         const detailPage = new OrderDetailPage(page);
         await detailPage.expectLoaded(orderNumber);
 
-        const download = page.waitForEvent('download', { timeout: 30_000 });
         await detailPage.downloadInvoiceButton.click();
 
-        expect((await download).suggestedFilename()).toMatch(/\.(pdf|html?)$/i);
+        await expect(detailPage.invoicePrintButton).toBeVisible();
+        await expect(page.getByText(`INV-${orderNumber}`).first()).toBeVisible();
+        await expect(page.getByText('Total Due').locator('..')).toContainText(amount);
+    });
+
+    test('back to order closes the invoice preview', async ({ page }) => {
+        const ordersPage = await open(page);
+        const orderNumber = await ordersPage.openOrder(0);
+        const detailPage = new OrderDetailPage(page);
+        await detailPage.expectLoaded(orderNumber);
+        await detailPage.downloadInvoiceButton.click();
+        await expect(detailPage.invoicePrintButton).toBeVisible();
+
+        await detailPage.invoiceBackButton.click();
+
+        await expect(detailPage.invoicePrintButton).toBeHidden();
+        await expect(detailPage.heading).toBeVisible();
     });
 
     test('"Open Issue Ticket" opens new ticket for this order', async ({ page }) => {

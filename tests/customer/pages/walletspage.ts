@@ -81,8 +81,8 @@ export class WalletsPage extends CustomerListPage {
         await this.waitForTable();
     }
 
-    // الموقع بيقبل Top-Up من غير إثبات تحويل (Bug)، فبنمنع الطلب يوصل للسيرفر
-    // عشان التستات متعملش طلبات شحن حقيقية — الطلب لسه بيتسجل في shell.sentRequests
+    // أمان: بنمنع طلبات الـ Top-Up توصل للسيرفر عشان التستات متعملش طلبات شحن حقيقية
+    // (الطلب لسه بيتسجل في shell.sentRequests)
     async blockTopUpRequests() {
         await this.page.route('**/manual-payments/topups**', (route) =>
             route.request().method() === 'GET' ? route.fallback() : route.abort()

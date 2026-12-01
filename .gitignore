@@ -7,3 +7,6 @@ node_modules/
 # بيانات الدخول والجلسة المحفوظة
 .env
 .auth/
+
+# صور الـ Bugs (بتترفع على ClickUp)
+/bug-screenshots/

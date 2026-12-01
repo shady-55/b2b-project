@@ -43,6 +43,9 @@ export class OrderDetailPage {
     readonly downloadInvoiceButton: Locator;
     readonly openTicketLink: Locator;
     readonly summary: Locator;
+    // Download Invoice بيفتح preview للفاتورة (مش download مباشر)
+    readonly invoicePrintButton: Locator;
+    readonly invoiceBackButton: Locator;
 
     //============= constructor ===========
     constructor(page: Page) {
@@ -54,6 +57,8 @@ export class OrderDetailPage {
         this.downloadInvoiceButton = page.getByRole('button', { name: 'Download Invoice' });
         this.openTicketLink = page.getByRole('link', { name: 'Open Issue Ticket' });
         this.summary = page.locator("//main//h2[normalize-space()='Order Summary']/..");
+        this.invoicePrintButton = page.getByRole('button', { name: 'Print / Save PDF' });
+        this.invoiceBackButton = page.getByRole('button', { name: 'Back to Order' });
     }
 
     //============= assertions ============
