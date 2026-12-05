@@ -15,8 +15,11 @@ setup('authenticate (login + OTP)', async ({ browser }) => {
         const page = await context.newPage();
         await page.goto('/');
         const stillLoggedIn = await sidebar(page)
-            .waitFor({ state: 'visible', timeout: 15_000 })
+            .waitFor({ state: 'visible', timeout: 30_000 })
             .then(() => true, () => false);
+        // الموقع بيجدد الـ access token بالـ refresh token (وبيغيّر الـ refresh token نفسه)
+        // فلازم نحفظ الجلسة الجديدة، وإلا الـ run اللي بعده هيستخدم token قديم ويطلب OTP
+        if (stillLoggedIn) await context.storageState({ path: AUTH_FILE });
         await context.close();
         if (stillLoggedIn) {
             console.log('Saved session is still valid, skipping login.');

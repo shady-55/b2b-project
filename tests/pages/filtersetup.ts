@@ -48,7 +48,9 @@ export function dropdownFilterTest(
     ctx: { productsPage: AllProductsPage },
     filter: string,
     column: string,
-    limit?: number
+    limit?: number,
+    // أسماء تانية لنفس القيمة في الجدول (الفلتر "In Stock" والعمود بيكتب "Available")
+    aliases: Record<string, string[]> = {}
 ) {
     test(`filter by ${filter} (every option)`, async () => {
         const productsPage = ctx.productsPage;
@@ -63,7 +65,7 @@ export function dropdownFilterTest(
                 await productsPage.selectFilter(filter as any, option);
                 await productsPage.expectEveryRow(
                     () => productsPage.getColumnValues(column as any),
-                    (v) => normalize(v) === normalize(option),
+                    (v) => [option, ...(aliases[option] ?? [])].some((o) => normalize(v) === normalize(o)),
                     `every "${column}" cell should be "${option}"`
                 );
                 const rows = await productsPage.dataRows.count();

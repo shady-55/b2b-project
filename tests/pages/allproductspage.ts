@@ -121,7 +121,12 @@ export class AllProductsPage {
             await dropdown.selectOption({ label: optionText });
         } else {
             await dropdown.click();
-            await this.option.filter({ hasText: optionText }).first().click();
+            // بعض الاختيارات على كذا سطر زي "🌍\nGlobal\n(Global)" وفي الـ DOM من غير مسافات ("🌍Global(Global)")
+            const pattern = optionText
+                .split(/\s+/)
+                .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+                .join('\\s*');
+            await this.option.filter({ hasText: new RegExp(pattern) }).first().click();
             await expect(this.option.first()).toBeHidden();
         }
 

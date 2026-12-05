@@ -4,6 +4,14 @@ import { money } from '../pages/customerlistpage';
 import { daysAgo } from '../../pages/listpage';
 import { dropdownFilterTest, noResultsSearchTest, paginationTests } from '../../pages/listtests';
 
+// صفحة الـ wallets تقيلة (polling + animation): تسجيل الفيديو بيخلي قفل الـ context ياخد أكتر من 90 ثانية
+test.use({ video: 'off' });
+
+// نسيب الصفحة قبل ما الـ context يتقفل (الـ dialog المفتوح بيخلي الـ trace يتقفل ببطء جدًا)
+test.afterEach(async ({ page }) => {
+    await page.goto('about:blank').catch(() => {});
+});
+
 const open = async (page) => {
     const walletsPage = new WalletsPage(page);
     await walletsPage.goto();

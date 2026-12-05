@@ -3,7 +3,8 @@ import { LoginPage } from './pages/loginpage';
 import { credentials } from './testdata/env';
 
 // التستات دي بتختبر الـ login نفسه، فلازم تبدأ من غير جلسة محفوظة
-test.use({ storageState: { cookies: [], origins: [] } });
+// صفحة الـ login فيها animation تقيلة: تسجيل الفيديو بيخلي قفل الـ context ياخد أكتر من 90 ثانية
+test.use({ storageState: { cookies: [], origins: [] }, video: 'off' });
 
 test.describe('login tests', () => {
     let loginPage: LoginPage;
@@ -14,6 +15,8 @@ test.describe('login tests', () => {
     });
 
     test('valid login (type the OTP manually)', async () => {
+        // من غير متصفح ظاهر مفيش حد يكتب الـ OTP
+        test.skip(process.env.HEADLESS === '1', 'needs the OTP typed manually (run headed)');
         test.setTimeout(180_000); // وقت كفاية تكتب الـ OTP
 
         await loginPage.login(credentials.email, credentials.password);

@@ -13,6 +13,8 @@ test.describe('Settings: Exchange Rate', () => {
     test('every exchange rate is a positive number', async ({ page }) => {
         const exchangePage = new ExchangeRatePage(page);
         await exchangePage.goto();
+        // الأسعار بتتحمل من الـ API بعد ما العنوان يظهر
+        await expect(exchangePage.rateInputs.first()).toBeVisible({ timeout: 30_000 });
 
         const count = await exchangePage.rateInputs.count();
         expect(count, 'at least one rate').toBeGreaterThan(0);
@@ -24,6 +26,7 @@ test.describe('Settings: Exchange Rate', () => {
     test('switch direction changes the labels and back', async ({ page }) => {
         const exchangePage = new ExchangeRatePage(page);
         await exchangePage.goto();
+        await expect(exchangePage.rateInputs.first()).toBeVisible({ timeout: 30_000 });
         const labelsBefore = await exchangePage.rateLabels.allInnerTexts();
         const buttonBefore = await exchangePage.switchButton.innerText();
 
